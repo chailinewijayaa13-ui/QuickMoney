@@ -18,6 +18,8 @@ public class UpdateKursActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_update_kurs);
 
+        DatabaseHelper dbHelper = new DatabaseHelper(this);
+
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         if (getSupportActionBar() != null) {
@@ -32,14 +34,9 @@ public class UpdateKursActivity extends AppCompatActivity {
         TextInputEditText etBuyRate = findViewById(R.id.etBuyRate);
         
         String[] currencies = {
-            "🇺🇸 USD",
-            "🇪🇺 EUR",
-            "🇬🇧 GBP",
-            "🇦🇺 AUD",
-            "🇯🇵 JPY",
-            "🇸🇬 SGD",
-            "🇨🇳 CNY",
-            "🇲🇾 MYR"
+            "🇺🇸 USD", "🇪🇺 EUR", "🇬🇧 GBP", "🇦🇺 AUD", "🇯🇵 JPY",
+            "🇸🇬 SGD", "🇨🇳 CNY", "🇲🇾 MYR", "🇨🇦 CAD", "🇨🇭 CHF",
+            "🇭🇰 HKD", "🇰🇷 KRW", "🇹🇭 THB", "🇸🇦 SAR"
         };
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, currencies);
         actvCurrency.setAdapter(adapter);
@@ -52,8 +49,9 @@ public class UpdateKursActivity extends AppCompatActivity {
             if (selectedCurrency.isEmpty() || rate.isEmpty()) {
                 Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
             } else {
-                KursDataManager.saveKurs(this, selectedCurrency, rate);
-                Toast.makeText(this, "Success: " + selectedCurrency + " updated!", Toast.LENGTH_SHORT).show();
+                // UPDATE IN SQLITE DATABASE
+                dbHelper.updateOrInsertKurs(selectedCurrency, rate);
+                Toast.makeText(this, "Success: " + selectedCurrency + " updated in SQL!", Toast.LENGTH_SHORT).show();
                 finish();
             }
         });

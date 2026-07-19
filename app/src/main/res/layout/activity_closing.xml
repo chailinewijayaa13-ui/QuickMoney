@@ -59,9 +59,9 @@
                         android:layout_marginBottom="16dp"
                         android:hint="Closing Date">
                         <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etClosingDate"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="01 June 2026"
                             android:enabled="false" />
                     </com.google.android.material.textfield.TextInputLayout>
 
@@ -72,9 +72,9 @@
                         android:layout_marginBottom="16dp"
                         android:hint="Branch">
                         <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etBranch"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="PTA Cabang Medan"
                             android:enabled="false" />
                     </com.google.android.material.textfield.TextInputLayout>
 
@@ -85,9 +85,9 @@
                         android:layout_marginBottom="16dp"
                         android:hint="System Total (IDR)">
                         <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etSystemTotal"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="125.000.000"
                             android:enabled="false" />
                     </com.google.android.material.textfield.TextInputLayout>
 
@@ -98,12 +98,14 @@
                         android:layout_marginBottom="16dp"
                         android:hint="Physical Cash Entry">
                         <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etPhysicalCash"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:inputType="number" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSubmitClosing"
                         android:layout_width="match_parent"
                         android:layout_height="56dp"
                         android:layout_marginTop="16dp"

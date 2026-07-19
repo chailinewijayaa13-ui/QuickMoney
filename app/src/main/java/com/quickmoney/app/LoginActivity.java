@@ -25,14 +25,17 @@ public class LoginActivity extends AppCompatActivity {
             String user = etUsername.getText().toString();
             String pass = etPassword.getText().toString();
 
+            SessionManager session = new SessionManager(LoginActivity.this);
             if (user.equals("admin") && pass.equals("admin123")) {
-                // Login as Admin
+                session.logout(); // Clear any old branch
+                session.setRole("ADMIN");
                 Intent intent = new Intent(LoginActivity.this, DashboardActivity.class);
                 intent.putExtra("ROLE", "ADMIN");
                 startActivity(intent);
                 finish();
             } else if (user.equals("owner") && pass.equals("owner123")) {
-                // Login as Owner
+                session.logout(); // Clear any old branch
+                session.setRole("OWNER");
                 Intent intent = new Intent(LoginActivity.this, DashboardActivity.class);
                 intent.putExtra("ROLE", "OWNER");
                 startActivity(intent);

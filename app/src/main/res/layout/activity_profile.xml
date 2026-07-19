@@ -35,25 +35,29 @@
             <com.google.android.material.imageview.ShapeableImageView
                 android:layout_width="120dp"
                 android:layout_height="120dp"
-                android:src="@android:drawable/sym_def_app_icon"
+                android:src="@drawable/logo_quickmoney"
                 app:shapeAppearanceOverlay="@style/CircleImage"
                 android:layout_marginTop="20dp"
                 android:layout_marginBottom="16dp"
                 app:strokeColor="@color/primary"
-                app:strokeWidth="4dp"/>
+                android:scaleType="centerInside"
+                android:padding="10dp"
+                app:strokeWidth="2dp"/>
 
             <TextView
+                android:id="@+id/tvProfileName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Owner QuickMoney"
+                android:text="User Name"
                 android:textSize="22sp"
                 android:textStyle="bold"
                 android:textColor="@color/text_main"/>
 
             <TextView
+                android:id="@+id/tvProfileEmail"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="owner@quickmoney.com"
+                android:text="user@quickmoney.com"
                 android:textColor="@color/text_secondary"
                 android:layout_marginBottom="32dp"/>
 
@@ -76,24 +80,25 @@
                         android:layout_marginBottom="16dp"
                         android:hint="Full Name">
                         <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etFullName"
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Owner QuickMoney" />
+                            android:layout_height="wrap_content" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
                         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="16dp"
+                        android:layout_marginBottom="24dp"
                         android:hint="Email Address">
                         <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etEmailAddress"
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="owner@quickmoney.com" />
+                            android:layout_height="wrap_content" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSaveProfile"
                         android:layout_width="match_parent"
                         android:layout_height="56dp"
                         android:text="Save Profile"

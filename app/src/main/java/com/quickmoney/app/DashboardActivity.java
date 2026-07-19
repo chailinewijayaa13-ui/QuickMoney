@@ -17,21 +17,31 @@ import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.navigation.NavigationView;
+import java.util.List;
+import java.util.Locale;
 
 public class DashboardActivity extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener {
 
     private DrawerLayout drawerLayout;
     private String userRole;
-    private LinearLayout dataContainer;
-    private TextView tvSelectPrompt;
+    private LinearLayout dataContainer, lastPaymentContainer;
+    private TextView tvSelectPrompt, tvBalance, tvIncome, tvExpense, tvWelcome;
+    private SessionManager session;
+    private DatabaseHelper dbHelper;
+    private String currentBranchName = "";
+    private MaterialButton btnNewTransaction, btnOwnerFullHistory, btnKurs;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_dashboard);
 
+        session = new SessionManager(this);
+        dbHelper = new DatabaseHelper(this);
+        
         userRole = getIntent().getStringExtra("ROLE");
-        if (userRole == null) userRole = "ADMIN";
+        if (userRole == null) userRole = session.getRole();
+        session.setRole(userRole);
 
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -46,22 +56,18 @@ public class DashboardActivity extends AppCompatActivity implements NavigationVi
         toggle.syncState();
 
         // UI Components
-        View headerView = navigationView.getHeaderView(0);
-        TextView tvNavName = headerView.findViewById(R.id.tvNavName);
-        TextView tvNavRole = headerView.findViewById(R.id.tvNavRole);
-        TextView tvWelcome = findViewById(R.id.tvWelcome);
+        tvWelcome = findViewById(R.id.tvWelcome);
         dataContainer = findViewById(R.id.dataContainer);
+        lastPaymentContainer = findViewById(R.id.lastPaymentContainer);
         tvSelectPrompt = findViewById(R.id.tvSelectPrompt);
+        tvBalance = findViewById(R.id.tvBalance);
+        tvIncome = findViewById(R.id.tvIncome);
+        tvExpense = findViewById(R.id.tvExpense);
+        btnNewTransaction = findViewById(R.id.btnNewTransaction);
+        btnOwnerFullHistory = findViewById(R.id.btnOwnerFullHistory);
+        btnKurs = findViewById(R.id.btnKurs);
 
-        if (userRole.equals("ADMIN")) {
-            tvNavName.setText("QuickMoney Admin");
-            tvNavRole.setText("Administrator");
-            tvWelcome.setText("Hi, Admin 👋");
-        } else {
-            tvNavName.setText("QuickMoney Owner");
-            tvNavRole.setText("Business Owner");
-            tvWelcome.setText("Hi, Owner 👋");
-        }
+        setupUserIdentity();
 
         // Branch Spinner Setup
         Spinner spinnerBranch = findViewById(R.id.spinnerBranch);
@@ -70,81 +76,112 @@ public class DashboardActivity extends AppCompatActivity implements NavigationVi
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinnerBranch.setAdapter(adapter);
 
+        String savedBranch = session.getBranch();
+        if (!savedBranch.isEmpty()) {
+            for (int i = 0; i < branches.length; i++) {
+                if (branches[i].equals(savedBranch)) {
+                    spinnerBranch.setSelection(i);
+                    currentBranchName = savedBranch;
+                    break;
+                }
+            }
+        }
+
         spinnerBranch.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 if (position == 0) {
                     dataContainer.setVisibility(View.GONE);
                     tvSelectPrompt.setVisibility(View.VISIBLE);
+                    session.setBranch("");
+                    currentBranchName = "";
                 } else {
                     dataContainer.setVisibility(View.VISIBLE);
                     tvSelectPrompt.setVisibility(View.GONE);
-                    // Optionally update data based on branch
-                    updateDashboardData(branches[position]);
+                    currentBranchName = branches[position];
+                    session.setBranch(currentBranchName);
+                    refreshDashboardData();
                 }
             }
-
             @Override
             public void onNothingSelected(AdapterView<?> parent) {}
         });
 
-        // Buttons
-        MaterialButton btnStats = findViewById(R.id.btnStats);
-        MaterialButton btnHistory = findViewById(R.id.btnHistory);
-        MaterialButton btnKurs = findViewById(R.id.btnKurs);
-        MaterialButton btnClosing = findViewById(R.id.btnClosing);
-        MaterialButton btnNewTransaction = findViewById(R.id.btnNewTransaction);
-
-        btnStats.setOnClickListener(v -> startActivity(new Intent(this, StatisticActivity.class)));
-        btnHistory.setOnClickListener(v -> startActivity(new Intent(this, HistoryActivity.class)));
+        // Click Listeners
+        findViewById(R.id.btnStats).setOnClickListener(v -> startActivity(new Intent(this, StatisticActivity.class)));
+        findViewById(R.id.btnHistory).setOnClickListener(v -> startActivity(new Intent(this, HistoryActivity.class)));
+        btnOwnerFullHistory.setOnClickListener(v -> startActivity(new Intent(this, HistoryActivity.class)));
         btnKurs.setOnClickListener(v -> {
             Intent intent = new Intent(this, KursActivity.class);
             intent.putExtra("ROLE", userRole);
             startActivity(intent);
         });
-        btnClosing.setOnClickListener(v -> startActivity(new Intent(this, ClosingActivity.class)));
+        findViewById(R.id.btnClosing).setOnClickListener(v -> startActivity(new Intent(this, ClosingActivity.class)));
         btnNewTransaction.setOnClickListener(v -> startActivity(new Intent(this, TransactionActivity.class)));
-        
-        // Role based visibility
+    }
+
+    private void setupUserIdentity() {
+        NavigationView navigationView = findViewById(R.id.nav_view);
+        View headerView = navigationView.getHeaderView(0);
+        TextView tvNavName = headerView.findViewById(R.id.tvNavName);
+        TextView tvNavRole = headerView.findViewById(R.id.tvNavRole);
+
+        String currentUserName = session.getName();
+        tvNavName.setText(currentUserName);
+        tvWelcome.setText("Hi, " + currentUserName.split(" ")[0] + " 👋");
+
         if (userRole.equals("ADMIN")) {
+            tvNavRole.setText("Administrator");
             btnNewTransaction.setVisibility(View.VISIBLE);
+            btnOwnerFullHistory.setVisibility(View.GONE);
             btnKurs.setText("View Kurs");
-        } else if (userRole.equals("OWNER")) {
+        } else {
+            tvNavRole.setText("Business Owner");
             btnNewTransaction.setVisibility(View.GONE);
-            btnClosing.setEnabled(false); 
-            btnKurs.setText("Manage Kurs");
+            btnOwnerFullHistory.setVisibility(View.VISIBLE);
+            btnKurs.setText("Manage Rates");
+            findViewById(R.id.btnClosing).setEnabled(false);
         }
     }
 
-    private void updateDashboardData(String branchName) {
-        TextView tvBalance = findViewById(R.id.tvBalance);
-        TextView tvIncome = findViewById(R.id.tvIncome);
-        TextView tvExpense = findViewById(R.id.tvExpense);
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (!currentBranchName.isEmpty()) refreshDashboardData();
+    }
 
-        // Simulated branch-specific data
-        if (branchName.equals("Medan")) {
-            tvBalance.setText("Rp 250.000.000");
-            tvIncome.setText("Rp 100.000.000");
-            tvExpense.setText("Rp 45.000.000");
-        } else if (branchName.equals("Pekan Baru")) {
-            tvBalance.setText("Rp 180.000.000");
-            tvIncome.setText("Rp 75.000.000");
-            tvExpense.setText("Rp 30.000.000");
-        } else if (branchName.equals("Lubuk Pakam")) {
-            tvBalance.setText("Rp 95.000.000");
-            tvIncome.setText("Rp 35.000.000");
-            tvExpense.setText("Rp 15.000.000");
-        } else if (branchName.equals("Kisaran")) {
-            tvBalance.setText("Rp 65.000.000");
-            tvIncome.setText("Rp 20.000.000");
-            tvExpense.setText("Rp 8.000.000");
+    private void refreshDashboardData() {
+        long income = dbHelper.getSumByType(currentBranchName, "Sale");
+        long expense = dbHelper.getSumByType(currentBranchName, "Purchase");
+        long balance = income - expense;
+
+        tvIncome.setText(String.format(Locale.getDefault(), "Rp %,d", income).replace(",", "."));
+        tvExpense.setText(String.format(Locale.getDefault(), "Rp %,d", expense).replace(",", "."));
+        tvBalance.setText(String.format(Locale.getDefault(), "Rp %,d", balance).replace(",", "."));
+
+        lastPaymentContainer.removeAllViews();
+        List<TransactionModel> latest = dbHelper.getLatestTransactions(currentBranchName, 3);
+        
+        if (latest.isEmpty()) {
+            TextView tv = new TextView(this);
+            tv.setText("No recent transactions");
+            tv.setPadding(0, 20, 0, 0);
+            lastPaymentContainer.addView(tv);
+        } else {
+            for (TransactionModel tm : latest) {
+                View itemView = getLayoutInflater().inflate(R.layout.item_last_payment, lastPaymentContainer, false);
+                TextView tvTitle = itemView.findViewById(R.id.tvLastTitle);
+                TextView tvValue = itemView.findViewById(R.id.tvLastValue);
+                tvTitle.setText(tm.getType());
+                tvValue.setText(tm.getTotal());
+                lastPaymentContainer.addView(itemView);
+            }
         }
     }
 
     @Override
     public boolean onNavigationItemSelected(@NonNull MenuItem item) {
         int id = item.getItemId();
-
         if (id == R.id.nav_transaction) {
             startActivity(new Intent(this, TransactionActivity.class));
         } else if (id == R.id.nav_history) {
@@ -160,10 +197,10 @@ public class DashboardActivity extends AppCompatActivity implements NavigationVi
         } else if (id == R.id.nav_profile) {
             startActivity(new Intent(this, ProfileActivity.class));
         } else if (id == R.id.nav_logout) {
+            session.logout();
             startActivity(new Intent(this, LoginActivity.class));
             finish();
         }
-
         drawerLayout.closeDrawer(GravityCompat.START);
         return true;
     }

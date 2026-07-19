@@ -6,6 +6,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
+import java.util.ArrayList;
 import java.util.List;
 
 public class KursAdapter extends RecyclerView.Adapter<KursAdapter.ViewHolder> {
@@ -14,6 +15,11 @@ public class KursAdapter extends RecyclerView.Adapter<KursAdapter.ViewHolder> {
 
     public KursAdapter(List<KursModel> list) {
         this.list = list;
+    }
+
+    public void filterList(List<KursModel> filteredList) {
+        this.list = filteredList;
+        notifyDataSetChanged();
     }
 
     @NonNull

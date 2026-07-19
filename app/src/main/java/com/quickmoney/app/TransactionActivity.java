@@ -8,6 +8,7 @@ import android.view.MenuItem;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
@@ -18,41 +19,49 @@ public class TransactionActivity extends AppCompatActivity {
 
     private TextInputEditText etNominal, etKurs;
     private TextView tvTotal;
+    private AutoCompleteTextView actvTransaction;
+    private DatabaseHelper dbHelper;
+    private SessionManager session;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_transaction);
 
+        dbHelper = new DatabaseHelper(this);
+        session = new SessionManager(this);
+
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
-        
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
             getSupportActionBar().setDisplayShowHomeEnabled(true);
         }
-        
-        // Robust back button handling
         toolbar.setNavigationOnClickListener(v -> finish());
 
         etNominal = findViewById(R.id.etNominal);
         etKurs = findViewById(R.id.etKurs);
         tvTotal = findViewById(R.id.tvTotal);
+        actvTransaction = findViewById(R.id.actvTransactionName);
 
-        AutoCompleteTextView actvTransaction = findViewById(R.id.actvTransactionName);
-        String[] items = {"Purchase USD", "Sale USD", "Purchase EUR", "Sale EUR", "Purchase SGD", "Sale SGD"};
+        String[] items = {
+            "Purchase 🇺🇸 USD", "Sale 🇺🇸 USD",
+            "Purchase 🇪🇺 EUR", "Sale 🇪🇺 EUR",
+            "Purchase 🇸🇬 SGD", "Sale 🇸🇬 SGD",
+            "Purchase 🇯🇵 JPY", "Sale 🇯🇵 JPY",
+            "Purchase 🇲🇾 MYR", "Sale 🇲🇾 MYR",
+            "Purchase 🇦🇺 AUD", "Sale 🇦🇺 AUD"
+        };
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, items);
         actvTransaction.setAdapter(adapter);
 
         TextWatcher watcher = new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 calculate();
             }
-
             @Override
             public void afterTextChanged(Editable s) {}
         };
@@ -61,10 +70,23 @@ public class TransactionActivity extends AppCompatActivity {
         etKurs.addTextChangedListener(watcher);
 
         findViewById(R.id.btnSave).setOnClickListener(v -> {
+            String type = actvTransaction.getText().toString();
+            String nominal = etNominal.getText().toString();
+            String total = tvTotal.getText().toString();
+            String currentBranch = session.getBranch();
+
+            if (type.isEmpty() || nominal.isEmpty()) {
+                Toast.makeText(this, "Please complete the form!", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
             new AlertDialog.Builder(this)
                 .setTitle("Confirm Transaction")
-                .setMessage("Are you sure you want to save this transaction?")
+                .setMessage("Save " + type + " for " + total + " in branch " + currentBranch + "?")
                 .setPositiveButton("Yes, Save", (dialog, which) -> {
+                    // SAVE WITH BRANCH DATA
+                    dbHelper.addTransaction(type, nominal, total, currentBranch);
+                    
                     startActivity(new Intent(this, SuccessActivity.class));
                     finish();
                 })
@@ -75,7 +97,6 @@ public class TransactionActivity extends AppCompatActivity {
 
     private void calculate() {
         if (etNominal.getText() == null || etKurs.getText() == null) return;
-        
         String sNominal = etNominal.getText().toString();
         String sKurs = etKurs.getText().toString();
 
@@ -84,7 +105,7 @@ public class TransactionActivity extends AppCompatActivity {
                 double nominal = Double.parseDouble(sNominal);
                 double kurs = Double.parseDouble(sKurs);
                 double total = nominal * kurs;
-                tvTotal.setText("Rp " + String.format("%,.0f", total));
+                tvTotal.setText("Rp " + String.format("%,.0f", total).replace(",", "."));
             } catch (Exception e) {
                 tvTotal.setText("Rp 0");
             }

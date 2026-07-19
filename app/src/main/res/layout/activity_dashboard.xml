@@ -39,52 +39,53 @@
         <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:fillViewport="true"
             app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="16dp"
+                android:paddingBottom="80dp">
 
-                <!-- Profile Section -->
+                <!-- Welcome Section -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:layout_marginBottom="24dp">
+                    android:layout_marginBottom="20dp">
 
                     <com.google.android.material.imageview.ShapeableImageView
-                        android:layout_width="60dp"
-                        android:layout_height="60dp"
-                        android:src="@android:drawable/sym_def_app_icon"
+                        android:layout_width="50dp"
+                        android:layout_height="50dp"
+                        android:src="@drawable/logo_quickmoney"
                         app:shapeAppearanceOverlay="@style/CircleImage"
-                        android:padding="2dp"
                         app:strokeColor="@color/primary"
-                        app:strokeWidth="2dp"/>
+                        android:scaleType="centerInside"
+                        android:padding="5dp"
+                        app:strokeWidth="1dp"/>
 
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:layout_marginStart="16dp">
-
+                        android:layout_marginStart="12dp">
                         <TextView
                             android:id="@+id/tvWelcome"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Hi, User 👋"
-                            android:textSize="20sp"
+                            android:textSize="18sp"
                             android:textStyle="bold"
                             android:textColor="@color/text_main"/>
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Status: Active"
+                            android:text="Operational Portal"
                             android:textColor="@color/text_secondary"
-                            android:textSize="14sp"/>
+                            android:textSize="12sp"/>
                     </LinearLayout>
                 </LinearLayout>
 
@@ -104,7 +105,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Select Branch:"
+                            android:text="Active Branch:"
                             android:textStyle="bold"
                             android:textColor="@color/primary"/>
                         <Spinner
@@ -115,16 +116,15 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Placeholder when no branch selected -->
+                <!-- Placeholder -->
                 <TextView
                     android:id="@+id/tvSelectPrompt"
                     android:layout_width="match_parent"
                     android:layout_height="200dp"
                     android:gravity="center"
-                    android:text="Please select a branch to view data"
+                    android:text="Waiting for branch selection..."
                     android:textSize="16sp"
-                    android:textColor="@color/text_secondary"
-                    android:visibility="visible"/>
+                    android:textColor="@color/text_secondary"/>
 
                 <LinearLayout
                     android:id="@+id/dataContainer"
@@ -133,213 +133,128 @@
                     android:orientation="vertical"
                     android:visibility="gone">
 
-                    <!-- Balance Overview Card -->
+                    <!-- BALANCE OVERVIEW -->
                     <com.google.android.material.card.MaterialCardView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="16dp"
                         app:cardElevation="4dp"
-                        app:cardCornerRadius="16dp"
-                        app:cardBackgroundColor="@color/white">
-
+                        app:cardCornerRadius="16dp">
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:padding="20dp">
-
-                            <RelativeLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Balance Overview"
-                                    android:textColor="@color/text_secondary"
-                                    android:textSize="14sp"/>
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/btnFilter"
-                                    style="@style/Widget.Material3.Button.TextButton"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_alignParentEnd="true"
-                                    android:text="Filter"
-                                    android:minHeight="0dp"
-                                    android:padding="4dp"
-                                    android:textSize="12sp"
-                                    app:icon="@android:drawable/ic_menu_search"
-                                    app:iconSize="16dp"/>
-                            </RelativeLayout>
-
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Branch Cash Balance"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="14sp"/>
                             <TextView
                                 android:id="@+id/tvBalance"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
-                                android:text="Rp 125.000.000"
+                                android:layout_marginTop="4dp"
+                                android:text="Rp 0"
                                 android:textColor="@color/primary"
                                 android:textSize="28sp"
                                 android:textStyle="bold"/>
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Total available this month"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="12sp"/>
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
-                    <!-- Income & Expense Row -->
+                    <!-- INCOME & EXPENSE -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:baselineAligned="false"
                         android:layout_marginBottom="16dp">
-
                         <com.google.android.material.card.MaterialCardView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:layout_marginEnd="8dp"
-                            app:cardCornerRadius="16dp"
-                            app:cardBackgroundColor="@color/white">
-
+                            app:cardCornerRadius="16dp">
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:orientation="vertical"
                                 android:padding="16dp">
-
-                                <ImageView
-                                    android:layout_width="24dp"
-                                    android:layout_height="24dp"
-                                    android:src="@android:drawable/arrow_up_float"
-                                    app:tint="@color/income_green"
-                                    android:contentDescription="Income icon"/>
-
-                                <TextView
-                                    android:id="@+id/tvIncome"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="8dp"
-                                    android:text="Rp 50.000.000"
-                                    android:textSize="16sp"
-                                    android:textStyle="bold"
-                                    android:textColor="@color/text_main"/>
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Total Income"
-                                    android:textSize="12sp"
-                                    android:textColor="@color/text_secondary"/>
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Income" android:textColor="@color/income_green" android:textStyle="bold"/>
+                                <TextView android:id="@+id/tvIncome" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Rp 0" android:textStyle="bold" android:textSize="16sp"/>
                             </LinearLayout>
                         </com.google.android.material.card.MaterialCardView>
-
                         <com.google.android.material.card.MaterialCardView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:layout_marginStart="8dp"
-                            app:cardCornerRadius="16dp"
-                            app:cardBackgroundColor="@color/white">
-
+                            app:cardCornerRadius="16dp">
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:orientation="vertical"
                                 android:padding="16dp">
-
-                                <ImageView
-                                    android:layout_width="24dp"
-                                    android:layout_height="24dp"
-                                    android:src="@android:drawable/arrow_down_float"
-                                    app:tint="@color/expense_red"
-                                    android:contentDescription="Expense icon"/>
-
-                                <TextView
-                                    android:id="@+id/tvExpense"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="8dp"
-                                    android:text="Rp 25.000.000"
-                                    android:textSize="16sp"
-                                    android:textStyle="bold"
-                                    android:textColor="@color/text_main"/>
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Total Expense"
-                                    android:textSize="12sp"
-                                    android:textColor="@color/text_secondary"/>
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Expense" android:textColor="@color/expense_red" android:textStyle="bold"/>
+                                <TextView android:id="@+id/tvExpense" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Rp 0" android:textStyle="bold" android:textSize="16sp"/>
                             </LinearLayout>
                         </com.google.android.material.card.MaterialCardView>
                     </LinearLayout>
 
-                    <!-- Last Payment Details -->
+                    <!-- LAST PAYMENTS -->
                     <com.google.android.material.card.MaterialCardView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="16dp"
-                        app:cardCornerRadius="16dp"
-                        app:cardBackgroundColor="@color/white">
-
+                        app:cardCornerRadius="16dp">
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:padding="16dp">
-
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Last Payment Details"
-                                android:textSize="16sp"
+                                android:text="Recent Transactions"
                                 android:textStyle="bold"
-                                android:textColor="@color/text_main"
                                 android:layout_marginBottom="12dp"/>
-
-                            <!-- Mock List -->
                             <LinearLayout
+                                android:id="@+id/lastPaymentContainer"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:orientation="horizontal"
-                                android:layout_marginBottom="8dp">
-                                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="USD (Amount Paid)"/>
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Rp 1.500.000" android:textStyle="bold"/>
-                            </LinearLayout>
-                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="8dp">
-                                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="EUR (Amount Paid)"/>
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Rp 2.300.000" android:textStyle="bold"/>
-                            </LinearLayout>
+                                android:orientation="vertical"/>
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
-                    <!-- Main Action for Admin -->
+                    <!-- OWNER EXCLUSIVE PANEL -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnOwnerFullHistory"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:layout_marginBottom="16dp"
+                        android:text="View Detailed Branch Audit"
+                        app:icon="@android:drawable/ic_menu_search"
+                        android:visibility="gone"/>
+
+                    <!-- MAIN ACTION BUTTONS -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnNewTransaction"
                         android:layout_width="match_parent"
                         android:layout_height="64dp"
-                        android:layout_marginBottom="16dp"
+                        android:layout_marginBottom="24dp"
                         android:text="New Transaction (Input)"
                         app:icon="@android:drawable/ic_menu_add"
                         android:textSize="18sp"
                         android:visibility="gone"
                         app:cornerRadius="16dp"/>
 
-                    <!-- Navigation Buttons -->
                     <GridLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:columnCount="2"
                         android:rowCount="2"
                         android:layout_marginBottom="24dp">
-
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnStats"
                             style="@style/Widget.Material3.Button.TonalButton"
@@ -349,7 +264,6 @@
                             android:layout_margin="4dp"
                             android:text="Statistics"
                             app:icon="@android:drawable/ic_menu_report_image"/>
-
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnHistory"
                             style="@style/Widget.Material3.Button.TonalButton"
@@ -359,7 +273,6 @@
                             android:layout_margin="4dp"
                             android:text="History"
                             app:icon="@android:drawable/ic_menu_recent_history"/>
-
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnKurs"
                             style="@style/Widget.Material3.Button.TonalButton"
@@ -369,7 +282,6 @@
                             android:layout_margin="4dp"
                             android:text="Kurs"
                             app:icon="@android:drawable/ic_menu_share"/>
-
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnClosing"
                             style="@style/Widget.Material3.Button.TonalButton"
@@ -379,11 +291,8 @@
                             android:layout_margin="4dp"
                             android:text="Closing"
                             app:icon="@android:drawable/ic_menu_save"/>
-
                     </GridLayout>
-
                 </LinearLayout>
-
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
 
